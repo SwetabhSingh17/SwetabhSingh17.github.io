@@ -493,12 +493,18 @@ export function LiquidEther({
       }
     `;
 
+    // Lighten WebGL grid & solver iterations on mobile so touch gestures stay 60fps.
+    const isMobileViewport = window.innerWidth <= 768;
+    const effectiveRes = isMobileViewport ? Math.min(resolution, 0.25) : resolution;
+    const effPoisson = isMobileViewport ? Math.min(iterationsPoisson, 12) : iterationsPoisson;
+    const effViscous = isMobileViewport ? Math.min(iterationsViscous, 12) : iterationsViscous;
+
     const fboSize = new THREE.Vector2();
     const cellScale = new THREE.Vector2();
     const boundarySpace = new THREE.Vector2();
     const calcSize = () => {
-      const w = Math.max(1, Math.round(resolution * common.width));
-      const h = Math.max(1, Math.round(resolution * common.height));
+      const w = Math.max(1, Math.round(effectiveRes * common.width));
+      const h = Math.max(1, Math.round(effectiveRes * common.height));
       cellScale.set(1 / w, 1 / h);
       fboSize.set(w, h);
     };
@@ -693,25 +699,25 @@ export function LiquidEther({
 
       let velTarget = fbos.vel_1;
       if (isViscous) {
-        for (let i = 0; i < iterationsViscous; i++) {
+        for (let i = 0; i < effViscous; i++) {
           const inp = i % 2 === 0 ? fbos.vel_viscous0 : fbos.vel_viscous1;
           const out = i % 2 === 0 ? fbos.vel_viscous1 : fbos.vel_viscous0;
           viscousPass.uniforms.velocity_new.value = inp.texture;
           renderPass(viscousPass, out);
         }
-        velTarget = iterationsViscous % 2 === 0 ? fbos.vel_viscous0 : fbos.vel_viscous1;
+        velTarget = effViscous % 2 === 0 ? fbos.vel_viscous0 : fbos.vel_viscous1;
       }
 
       divPass.uniforms.velocity.value = velTarget.texture;
       renderPass(divPass);
 
-      for (let i = 0; i < iterationsPoisson; i++) {
+      for (let i = 0; i < effPoisson; i++) {
         const pIn = i % 2 === 0 ? fbos.pressure_0 : fbos.pressure_1;
         const pOut = i % 2 === 0 ? fbos.pressure_1 : fbos.pressure_0;
         poissonPass.uniforms.pressure.value = pIn.texture;
         renderPass(poissonPass, pOut);
       }
-      const pFinal = iterationsPoisson % 2 === 0 ? fbos.pressure_0 : fbos.pressure_1;
+      const pFinal = effPoisson % 2 === 0 ? fbos.pressure_0 : fbos.pressure_1;
 
       pressurePass.uniforms.velocity.value = velTarget.texture;
       pressurePass.uniforms.pressure.value = pFinal.texture;

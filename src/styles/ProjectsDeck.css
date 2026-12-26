@@ -2,6 +2,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
+  overflow-anchor: none; /* prevent browser scroll-anchoring jumps on card swap */
 }
 
 .section-ether {
@@ -40,6 +41,7 @@
 
 .deck-meta {
   width: 100%;
+  min-height: 184px; /* locked height so card swaps never shift page vertically */
   border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
   padding-block: 18px;
@@ -50,9 +52,11 @@
 
 .deck-meta-row {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 18px;
 }
 
 .deck-meta-cat,
@@ -88,6 +92,10 @@
   font-size: 12.5px;
   line-height: 1.62;
   color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .deck-buttons {
@@ -179,13 +187,17 @@
   justify-content: space-between;
   padding: 22px 24px;
   user-select: none;
+  -webkit-user-select: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   will-change: transform, opacity;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.62);
+  contain: layout style;
 }
 
 .project-card.is-top {
   cursor: grab;
   border-color: rgba(237, 231, 220, 0.34);
+  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.55);
 }
 
 .project-card.is-top:active {
@@ -407,6 +419,12 @@
 }
 
 @media (max-width: 600px) {
+  .deck-meta {
+    min-height: 224px; /* accommodates wrapped mobile category + 3-line desc */
+  }
+  .deck-meta-desc {
+    -webkit-line-clamp: 4;
+  }
   .deck-right {
     gap: 20px;
   }
