@@ -1,64 +1,136 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MoveHorizontal } from 'lucide-react';
 import { PROJECTS_DECK } from '../data/portfolioData';
-import CardSwap, { Card } from './CardSwap';
 import LiquidEther from './LiquidEther';
 import '../styles/ProjectsDeck.css';
 
 const PROJECTS_ETHER_COLORS = ['#0A0C0E', '#2E6B72', '#4E949B', '#E8913C'];
 
 /**
- * Selected Projects Showcase powered by GSAP 3D perspective CardSwap:
- * - Automated perspective drop-and-promote cycling with pauseOnHover.
- * - Full manual control (Prev/Next arrows, Next Project button, dots,
- *   keyboard Left/Right, click any card, and explicit Play/Pause toggle).
- * - Synced left editorial metadata panel displaying active repo details.
+ * Throwable swipe left/right Projects Deck (400×400px cards, 4px radius)
+ * over the ambient amber/teal LiquidEther WebGL layer:
+ * - Bold fanned stack offset so upcoming cards clearly peek behind.
+ * - Flanking circular Prev/Next arrow buttons.
+ * - On-card "DRAG / SWIPE" pill badge + subtle one-time scroll-in nudge.
+ * - Live drag stamp & amber threshold lock once drag exceeds 15% of width.
  */
 export default function ProjectsDeck() {
-  const swapRef = useRef(null);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth <= 620 : false
-  );
+  const deckRef = useRef(null);
+  const startRef = useRef(null);
+  const timerRef = useRef(null);
+
+  const [order, setOrder] = useState(() => PROJECTS_DECK.map((_, i) => i));
+  const [drag, setDrag] = useState({ x: 0, y: 0, width: 400, dragging: false });
+  const [throwing, setThrowing] = useState(null);
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const [shouldNudge, setShouldNudge] = useState(false);
+
+  const active = PROJECTS_DECK[order[0]];
+  const activeIdx = order[0];
+  const threshold = drag.width * 0.15;
+  const pastThreshold = drag.dragging && Math.abs(drag.x) >= threshold;
+  const dragRatio = Math.min(1, Math.abs(drag.x) / Math.max(threshold, 1));
 
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth <= 620);
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+    const el = deckRef.current;
+    if (!el || hasInteracted) return undefined;
+    const reduced =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (reduced || typeof IntersectionObserver === 'undefined') return undefined;
 
-  const active = PROJECTS_DECK[activeIdx] ?? PROJECTS_DECK[0];
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldNudge(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.45 }
+    );
 
-  const handleNext = () => swapRef.current?.next();
-  const handlePrev = () => swapRef.current?.prev();
-  const handleJump = (idx) => swapRef.current?.goTo(idx);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasInteracted]);
 
-  const handleCardClick = (idx) => {
-    if (idx === activeIdx) {
-      handleNext();
+  const throwCard = (dir) => {
+    if (throwing) return;
+    setHasInteracted(true);
+    setShouldNudge(false);
+    const topIdx = order[0];
+    setDrag((prev) => ({ ...prev, x: 0, y: 0, dragging: false }));
+    setThrowing({ idx: topIdx, dir });
+
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setOrder((prev) => [...prev.slice(1), prev[0]]);
+      setThrowing(null);
+    }, 580);
+  };
+
+  const stepPrev = () => {
+    if (throwing) return;
+    setHasInteracted(true);
+    setShouldNudge(false);
+    setOrder((prev) => [prev[prev.length - 1], ...prev.slice(0, prev.length - 1)]);
+  };
+
+  const jumpTo = (targetIdx) => {
+    if (throwing || order[0] === targetIdx) return;
+    setHasInteracted(true);
+    setShouldNudge(false);
+    setOrder((prev) => {
+      const pos = prev.indexOf(targetIdx);
+      if (pos <= 0) return prev;
+      return [...prev.slice(pos), ...prev.slice(0, pos)];
+    });
+  };
+
+  const onPointerDown = (e) => {
+    if (throwing || e.button > 0) return;
+    setHasInteracted(true);
+    setShouldNudge(false);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    startRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    const width = deckRef.current?.offsetWidth || 400;
+    setDrag({ x: 0, y: 0, width, dragging: true });
+  };
+
+  const onPointerMove = (e) => {
+    const start = startRef.current;
+    if (!start || start.id !== e.pointerId) return;
+    setDrag((prev) => ({
+      ...prev,
+      x: e.clientX - start.x,
+      y: (e.clientY - start.y) * 0.3,
+      dragging: true,
+    }));
+  };
+
+  const onPointerUp = (e) => {
+    const start = startRef.current;
+    if (!start || start.id !== e.pointerId) return;
+    startRef.current = null;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+
+    const dx = e.clientX - start.x;
+    const width = deckRef.current?.offsetWidth || 400;
+
+    if (Math.abs(dx) >= width * 0.15) {
+      throwCard(dx > 0 ? 1 : -1);
     } else {
-      handleJump(idx);
+      setDrag({ x: 0, y: 0, width, dragging: false });
     }
   };
 
-  const handleKeyDown = (e) => {
+  const onKeyDown = (e) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      handleNext();
+      throwCard(1);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      handlePrev();
-    } else if (e.key === ' ') {
-      e.preventDefault();
-      setPaused((p) => !p);
+      stepPrev();
     }
   };
-
-  const cardW = isMobile ? 276 : 380;
-  const cardH = isMobile ? 256 : 340;
-  const distX = isMobile ? 16 : 34;
-  const distY = isMobile ? 16 : 32;
 
   return (
     <section
@@ -78,8 +150,8 @@ export default function ProjectsDeck() {
           BFECC={true}
         />
       </div>
+
       <div className="pf-shell deck-layout">
-        {/* Left column: synced editorial metadata + pill buttons */}
         <div className="deck-copy">
           <p className="pf-label reveal" style={{ '--stagger': 0 }}>
             <span className="pf-label-dot pf-label-dot--teal" aria-hidden="true" />
@@ -95,8 +167,12 @@ export default function ProjectsDeck() {
           </h2>
 
           <p className="pf-body deck-intro reveal" style={{ '--stagger': 2 }}>
-            Six engineering builds cycling in 3D perspective. Hover any card to
-            pause, click to bring forward, or step manually with the arrows.
+            Six engineering builds stacked as interactive cards.{' '}
+            <strong className="deck-intro-em">
+              Drag any card left or right
+            </strong>{' '}
+            to throw it aside and reveal the next build — or use the arrow
+            buttons beside the deck.
           </p>
 
           <div className="deck-meta reveal" style={{ '--stagger': 2 }}>
@@ -121,7 +197,7 @@ export default function ProjectsDeck() {
             <button
               type="button"
               className="pill-btn pill-btn--solid"
-              onClick={handleNext}
+              onClick={() => throwCard(1)}
             >
               Next Project →
             </button>
@@ -136,66 +212,144 @@ export default function ProjectsDeck() {
           </div>
         </div>
 
-        {/* Right column: GSAP 3D perspective CardSwap arena */}
-        <div
-          className="deck-right reveal"
-          style={{ '--stagger': 2 }}
-          tabIndex={0}
-          role="region"
-          aria-roledescription="carousel"
-          aria-label="3D perspective project card showcase. Use Left and Right arrows to cycle, Space to pause."
-          onKeyDown={handleKeyDown}
-        >
-          <div className="deck-swap-arena">
-            <CardSwap
-              ref={swapRef}
-              width={cardW}
-              height={cardH}
-              cardDistance={distX}
-              verticalDistance={distY}
-              delay={4200}
-              pauseOnHover={true}
-              paused={paused}
-              skewAmount={4}
-              easing="elastic"
-              onActiveChange={setActiveIdx}
-              onCardClick={handleCardClick}
+        <div className="deck-right reveal" style={{ '--stagger': 2 }}>
+          <div className="deck-arena">
+            <button
+              type="button"
+              className="deck-arrow deck-arrow--prev"
+              onClick={stepPrev}
+              aria-label="Previous project card"
             >
-              {PROJECTS_DECK.map((card) => (
-                <Card key={card.code}>
-                  <div
-                    className="swap-project-inner"
-                    style={{ backgroundImage: `url(${card.image})` }}
+              <ArrowLeft size={18} strokeWidth={1.75} />
+            </button>
+
+            <div
+              className="deck-stack"
+              ref={deckRef}
+              tabIndex={0}
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Project cards deck. Drag left or right, click arrows, or use Left and Right arrow keys."
+              onKeyDown={onKeyDown}
+            >
+              {[...order].reverse().map((cardIdx) => {
+                const stackPos = order.indexOf(cardIdx);
+                const card = PROJECTS_DECK[cardIdx];
+                const isTop = stackPos === 0;
+                const isThrowing = throwing?.idx === cardIdx;
+
+                const depth = Math.min(stackPos, 3);
+                const offX = depth * 19;
+                const offY = -depth * 11;
+                const rot = depth * 3.8;
+                const scale = 1 - depth * 0.045;
+
+                let transform = `translate(${offX}px, ${offY}px) scale(${scale}) rotate(${rot}deg)`;
+                let opacity = stackPos > 3 ? 0 : 1 - depth * 0.16;
+                let transition =
+                  'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.6s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.2s ease';
+
+                if (isTop && drag.dragging) {
+                  const dragRot = drag.x * 0.08;
+                  transform = `translate(${drag.x.toFixed(1)}px, ${drag.y.toFixed(1)}px) scale(1.02) rotate(${dragRot.toFixed(2)}deg)`;
+                  transition = 'border-color 0.15s ease';
+                } else if (isThrowing) {
+                  const dir = throwing.dir;
+                  transform = `translate(${dir * 600}px, -100px) rotate(${dir * 45}deg)`;
+                  opacity = 0;
+                  transition =
+                    'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.6s cubic-bezier(0.23, 1, 0.32, 1)';
+                }
+
+                return (
+                  <article
+                    key={card.code}
+                    className={`project-card ${isTop ? 'is-top' : ''} ${
+                      isTop && shouldNudge && !hasInteracted && !drag.dragging
+                        ? 'is-nudging'
+                        : ''
+                    } ${isTop && pastThreshold ? 'is-ready-throw' : ''}`}
+                    style={{
+                      zIndex: PROJECTS_DECK.length - stackPos,
+                      transform,
+                      opacity,
+                      transition,
+                      backgroundImage: `url(${card.image})`,
+                    }}
+                    onPointerDown={isTop ? onPointerDown : undefined}
+                    onPointerMove={isTop ? onPointerMove : undefined}
+                    onPointerUp={isTop ? onPointerUp : undefined}
+                    onPointerCancel={isTop ? onPointerUp : undefined}
                   >
-                    <div className="swap-project-gradient" aria-hidden="true" />
-                    <div className="swap-project-top">
+                    <div className="project-card-gradient" aria-hidden="true" />
+
+                    <div className="project-card-top">
                       <span
                         className={
                           card.accent === 'amber'
-                            ? 'swap-project-code pf-amber'
-                            : 'swap-project-code pf-teal'
+                            ? 'project-card-code pf-amber'
+                            : 'project-card-code pf-teal'
                         }
                       >
                         {card.code} · {card.category}
                       </span>
+
+                      {isTop && !drag.dragging && (
+                        <span className="deck-swipe-pill" aria-hidden="true">
+                          <MoveHorizontal size={12} strokeWidth={2} />
+                          <span>Drag / Swipe</span>
+                        </span>
+                      )}
                     </div>
-                    <div className="swap-project-bottom">
-                      <span className="swap-project-meta">{card.meta}</span>
-                      <h3 className="swap-project-title">{card.title}</h3>
+
+                    {isTop && drag.dragging && Math.abs(drag.x) > 12 && (
+                      <div
+                        className={`deck-throw-stamp ${
+                          drag.x > 0 ? 'is-right' : 'is-left'
+                        } ${pastThreshold ? 'is-armed' : ''}`}
+                        style={{ opacity: Math.max(0.25, dragRatio) }}
+                        aria-hidden="true"
+                      >
+                        {pastThreshold
+                          ? drag.x > 0
+                            ? 'Release · Next →'
+                            : '← Release · Next'
+                          : drag.x > 0
+                            ? 'Keep Dragging →'
+                            : '← Keep Dragging'}
+                      </div>
+                    )}
+
+                    <div className="project-card-bottom">
+                      <span className="project-card-meta">{card.meta}</span>
+                      <h3 className="project-card-title">{card.title}</h3>
                     </div>
-                  </div>
-                </Card>
-              ))}
-            </CardSwap>
+                  </article>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              className="deck-arrow deck-arrow--next"
+              onClick={() => throwCard(1)}
+              aria-label="Throw card and show next project"
+            >
+              <ArrowRight size={18} strokeWidth={1.75} />
+            </button>
           </div>
 
-          {/* Crisp manual controls + counter + play/pause + progress dots */}
           <div className="deck-foot">
             <span className="deck-counter">
               <strong className="pf-amber">
                 {String(activeIdx + 1).padStart(2, '0')}
               </strong>{' '}
               / {String(PROJECTS_DECK.length).padStart(2, '0')}
+            </span>
+
+            <span className="deck-hint">
+              <MoveHorizontal size={13} strokeWidth={1.8} aria-hidden="true" />
+              Drag left or right · or use arrows
             </span>
 
             <div className="deck-dots" role="tablist" aria-label="Select project">
@@ -207,41 +361,9 @@ export default function ProjectsDeck() {
                   aria-selected={activeIdx === i}
                   aria-label={`Show project ${card.code} ${card.title}`}
                   className={`deck-dot ${activeIdx === i ? 'is-active' : ''}`}
-                  onClick={() => handleJump(i)}
+                  onClick={() => jumpTo(i)}
                 />
               ))}
-            </div>
-
-            <div className="deck-ctrl-group">
-              <button
-                type="button"
-                className="deck-arrow"
-                onClick={handlePrev}
-                aria-label="Previous project"
-              >
-                <ArrowLeft size={15} strokeWidth={1.8} />
-              </button>
-              <button
-                type="button"
-                className="deck-arrow"
-                onClick={() => setPaused((p) => !p)}
-                aria-label={paused ? 'Resume auto cycling' : 'Pause auto cycling'}
-                aria-pressed={paused}
-              >
-                {paused ? (
-                  <Play size={13} strokeWidth={2} />
-                ) : (
-                  <Pause size={13} strokeWidth={2} />
-                )}
-              </button>
-              <button
-                type="button"
-                className="deck-arrow"
-                onClick={handleNext}
-                aria-label="Next project"
-              >
-                <ArrowRight size={15} strokeWidth={1.8} />
-              </button>
             </div>
           </div>
         </div>
