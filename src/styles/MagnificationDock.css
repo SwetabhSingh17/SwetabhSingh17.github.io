@@ -1,0 +1,113 @@
+/* ==========================================================================
+   MagnificationDock — Adapted to TIDEMARK Dark Label Tokens
+   Translucent #101317 glass panel, 1px hairline border, bone icons turning
+   amber (#E8913C) on hover/active, zero filled accent areas or glows.
+   ========================================================================== */
+
+.mag-dock-outer {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(14px, 2.6vh, 26px);
+  transform: translateX(-50%);
+  z-index: 110;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  max-width: calc(100vw - 24px);
+}
+
+.mag-dock-panel {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(6px, 1vw, 10px);
+  padding: 0 12px 7px;
+  border-radius: 999px;
+  background-color: rgba(16, 19, 23, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--hairline-strong);
+  overflow: visible;
+}
+
+.mag-dock-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background-color: rgba(10, 12, 14, 0.72);
+  border: 1px solid var(--hairline);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.mag-dock-item:hover,
+.mag-dock-item:focus-visible {
+  color: var(--amber);
+  border-color: var(--amber);
+  background-color: var(--ground);
+}
+
+.mag-dock-item.is-active {
+  color: var(--ink);
+  border-color: rgba(232, 145, 60, 0.58);
+}
+
+.mag-dock-item.is-active:hover,
+.mag-dock-item.is-active:focus-visible {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.mag-dock-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.mag-dock-active-dot {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background-color: var(--amber);
+  pointer-events: none;
+}
+
+.mag-dock-label {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--ground-alt);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  pointer-events: none;
+}
+
+@media (max-width: 520px) {
+  .mag-dock-panel {
+    padding: 0 9px 6px;
+    gap: 6px;
+  }
+}
