@@ -22,6 +22,7 @@ function lerp(a, b, t) {
  */
 export default function IntroHero() {
   const trackRef = useRef(null);
+  const stageRef = useRef(null);
   const photoRef = useRef(null);
   const washRef = useRef(null);
   const panelLeftRef = useRef(null);
@@ -35,20 +36,88 @@ export default function IntroHero() {
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return undefined;
+    const stage = stageRef.current;
+    if (!track || !stage) return undefined;
 
     const reduced =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+    const TRACK_START = 0.09; // em
+    const TRACK_END = -0.025; // em
+    const BASE_MAX_SCALE = 1.18;
+
+    let metrics = {
+      maxScale: 1.12,
+      maxShiftPx: 0,
+    };
+
+    const measure = () => {
+      const title = titleRef.current;
+      const leftEl = halfLeftRef.current;
+      const rightEl = halfRightRef.current;
+      if (!title || !leftEl || !rightEl) return;
+
+      const stageW = stage.clientWidth;
+      if (!stageW) return;
+
+      const safePad = Math.max(20, Math.min(56, stageW * 0.045));
+      const cushion = 8;
+      const targetScale = stageW <= 640 ? 1.1 : BASE_MAX_SCALE;
+
+      const prevTitleTransform = title.style.transform;
+      const prevTitleTracking = title.style.letterSpacing;
+      const prevLeftTransform = leftEl.style.transform;
+      const prevRightTransform = rightEl.style.transform;
+
+      title.style.transform = 'none';
+      title.style.letterSpacing = `${TRACK_START}em`;
+      leftEl.style.transform = 'none';
+      rightEl.style.transform = 'none';
+
+      const titleW = title.offsetWidth;
+      const titleCenter = titleW / 2;
+      const leftStart = leftEl.offsetLeft;
+      const rightEnd = rightEl.offsetLeft + rightEl.offsetWidth;
+
+      const maxFitScale = Math.max(
+        1.0,
+        (stageW - (safePad + cushion) * 2) / Math.max(titleW, 1)
+      );
+      const maxScale = Math.min(targetScale, maxFitScale);
+
+      const visualLeftEdge = stageW / 2 + (leftStart - titleCenter) * maxScale;
+      const visualRightEdge = stageW / 2 + (rightEnd - titleCenter) * maxScale;
+
+      const maxShiftLeftPx = Math.max(
+        0,
+        (visualLeftEdge - (safePad + cushion)) / maxScale
+      );
+      const maxShiftRightPx = Math.max(
+        0,
+        (stageW - (safePad + cushion) - visualRightEdge) / maxScale
+      );
+
+      const idealShiftPx = Math.min(stageW * 0.14, 180);
+      metrics = {
+        maxScale,
+        maxShiftPx: Math.min(maxShiftLeftPx, maxShiftRightPx, idealShiftPx),
+      };
+
+      title.style.transform = prevTitleTransform;
+      title.style.letterSpacing = prevTitleTracking;
+      leftEl.style.transform = prevLeftTransform;
+      rightEl.style.transform = prevRightTransform;
+    };
 
     const applyProgress = (rawP) => {
       const p = clamp01(rawP);
 
       if (photoRef.current) {
-        photoRef.current.style.transform = `scale(${lerp(1.15, 1.0, p).toFixed(4)})`;
+        photoRef.current.style.transform = `scale(${lerp(1.12, 1.0, p).toFixed(4)})`;
       }
 
       if (washRef.current) {
-        washRef.current.style.opacity = lerp(0, 0.34, p).toFixed(3);
+        washRef.current.style.opacity = lerp(0, 0.24, p).toFixed(3);
       }
 
       const doorPct = lerp(0, 108, p);
@@ -66,15 +135,16 @@ export default function IntroHero() {
         dotTealRef.current.style.transform = `translate3d(${(p * 42).toFixed(3)}vw, ${(p * 34).toFixed(3)}vh, 0)`;
       }
 
+      const shiftPx = p * metrics.maxShiftPx;
       if (titleRef.current) {
-        titleRef.current.style.transform = `scale(${lerp(1.0, 1.24, p).toFixed(4)})`;
-        titleRef.current.style.letterSpacing = `${lerp(0.11, -0.03, p).toFixed(4)}em`;
+        titleRef.current.style.transform = `scale(${lerp(1.0, metrics.maxScale, p).toFixed(4)})`;
+        titleRef.current.style.letterSpacing = `${lerp(TRACK_START, TRACK_END, p).toFixed(4)}em`;
       }
       if (halfLeftRef.current) {
-        halfLeftRef.current.style.transform = `translate3d(${(-p * 42).toFixed(3)}%, 0, 0)`;
+        halfLeftRef.current.style.transform = `translate3d(${(-shiftPx).toFixed(2)}px, 0, 0)`;
       }
       if (halfRightRef.current) {
-        halfRightRef.current.style.transform = `translate3d(${(p * 42).toFixed(3)}%, 0, 0)`;
+        halfRightRef.current.style.transform = `translate3d(${shiftPx.toFixed(2)}px, 0, 0)`;
       }
 
       if (promptRef.current) {
@@ -82,13 +152,20 @@ export default function IntroHero() {
       }
     };
 
-    if (reduced) {
-      applyProgress(1);
-      return undefined;
-    }
-
     let rafId = 0;
-    const update = () => {
+    const syncLayout = () => {
+      rafId = 0;
+      measure();
+      if (reduced) {
+        applyProgress(1);
+        return;
+      }
+      const rect = track.getBoundingClientRect();
+      const scrollable = Math.max(rect.height - window.innerHeight, 1);
+      applyProgress(-rect.top / scrollable);
+    };
+
+    const updateScroll = () => {
       rafId = 0;
       const rect = track.getBoundingClientRect();
       const scrollable = Math.max(rect.height - window.innerHeight, 1);
@@ -96,15 +173,35 @@ export default function IntroHero() {
     };
 
     const onScroll = () => {
-      if (!rafId) rafId = requestAnimationFrame(update);
+      if (!rafId) rafId = requestAnimationFrame(updateScroll);
     };
 
-    update();
+    const onResize = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(syncLayout);
+    };
+
+    let disposed = false;
+    syncLayout();
+    document.fonts?.ready?.then(() => {
+      if (!disposed) syncLayout();
+    });
+
+    if (reduced) {
+      window.addEventListener('resize', onResize, { passive: true });
+      return () => {
+        disposed = true;
+        window.removeEventListener('resize', onResize);
+        if (rafId) cancelAnimationFrame(rafId);
+      };
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
+      disposed = true;
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
@@ -116,11 +213,11 @@ export default function IntroHero() {
       ref={trackRef}
       aria-label="Swetabh Singh Portfolio Home"
     >
-      <div className="intro-stage">
+      <div className="intro-stage" ref={stageRef}>
         <img
           ref={photoRef}
           src="/hero-tech.jpg"
-          alt="Dark hardware and software engineering lab with matte smartphone chassis, laptop edge, and server glass"
+          alt="Dark engineering studio desk featuring an open space-black laptop displaying code, matte-black smartphone, CNC aluminum mechanical keyboard, brushed-steel desk lamp, and smoked architectural glass"
           className="intro-photo"
           loading="eager"
           decoding="async"
