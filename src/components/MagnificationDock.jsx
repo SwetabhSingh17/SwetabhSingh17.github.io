@@ -114,7 +114,7 @@ function DockIcon({ children, className = '' }) {
 
 /**
  * MagnificationDock — macOS-inspired spring magnification dock adapted
- * to TIDEMARK's dark hairline editorial system (pure CSS, clientX fix,
+ * to the portfolio's dark editorial hairline system (pure CSS, clientX fix,
  * keyboard activation, reduced-motion safe, no accent fills or glows).
  */
 export function MagnificationDock({

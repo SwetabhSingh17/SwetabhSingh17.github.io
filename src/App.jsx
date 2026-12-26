@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import Navbar from './components/Navbar';
-import PortalHero from './components/PortalHero';
-import StatementFold from './components/StatementFold';
-import ReleasesDeck from './components/ReleasesDeck';
-import ProcessRoster from './components/ProcessRoster';
-import LabelClose from './components/LabelClose';
+import IntroHero from './components/IntroHero';
+import ProfileSection from './components/ProfileSection';
+import ProjectsDeck from './components/ProjectsDeck';
+import CertificationsRoster from './components/CertificationsRoster';
+import FooterSection from './components/FooterSection';
 
 export default function App() {
   useEffect(() => {
@@ -37,12 +37,12 @@ export default function App() {
     <>
       <Navbar />
       <main>
-        <PortalHero />
-        <StatementFold />
-        <ReleasesDeck />
-        <ProcessRoster />
+        <IntroHero />
+        <ProfileSection />
+        <ProjectsDeck />
+        <CertificationsRoster />
       </main>
-      <LabelClose />
+      <FooterSection />
     </>
   );
 }

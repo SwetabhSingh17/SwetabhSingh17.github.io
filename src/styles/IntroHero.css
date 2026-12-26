@@ -1,11 +1,11 @@
-.portal-track {
+.intro-track {
   position: relative;
   height: 160vh;
   background-color: var(--ground);
   border-bottom: 1px solid var(--hairline);
 }
 
-.portal-stage {
+.intro-stage {
   position: sticky;
   top: 0;
   height: 100svh;
@@ -19,7 +19,7 @@
   justify-content: center;
 }
 
-.portal-photo {
+.intro-photo {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -32,7 +32,16 @@
   will-change: transform;
 }
 
-.portal-wash {
+.intro-ether {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0.58;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.intro-wash {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -48,7 +57,7 @@
   will-change: opacity;
 }
 
-.portal-veil {
+.intro-veil {
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -61,7 +70,7 @@
   pointer-events: none;
 }
 
-.portal-panel {
+.intro-panel {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -72,18 +81,17 @@
   pointer-events: none;
 }
 
-.portal-panel--left {
+.intro-panel--left {
   left: 0;
   border-right: 1px solid var(--hairline);
 }
 
-.portal-panel--right {
+.intro-panel--right {
   right: 0;
 }
 
-.portal-dot {
+.intro-dot {
   position: absolute;
-  top: 50%;
   width: 7px;
   height: 7px;
   margin-top: -3.5px;
@@ -93,19 +101,19 @@
   will-change: transform;
 }
 
-.portal-dot--amber {
+.intro-dot--amber {
   left: calc(50% - 10px);
   top: calc(50% - 58px);
   background-color: var(--amber);
 }
 
-.portal-dot--teal {
+.intro-dot--teal {
   left: calc(50% + 3px);
   top: calc(50% + 58px);
   background-color: var(--teal);
 }
 
-.portal-title-wrap {
+.intro-title-wrap {
   position: relative;
   z-index: 7;
   width: 100%;
@@ -116,7 +124,7 @@
   pointer-events: none;
 }
 
-.portal-title {
+.intro-title {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -132,12 +140,12 @@
   transform-origin: center center;
 }
 
-.portal-half {
+.intro-half {
   display: inline-block;
   will-change: transform;
 }
 
-.portal-meta {
+.intro-meta {
   position: absolute;
   z-index: 8;
   font-family: var(--font-sans);
@@ -149,49 +157,46 @@
   pointer-events: none;
 }
 
-.portal-meta--tl {
+.intro-meta--tl {
   top: calc(var(--nav-h) + 20px);
   left: var(--page-pad);
 }
 
-.portal-meta--tr {
+.intro-meta--tr {
   top: calc(var(--nav-h) + 20px);
   right: var(--page-pad);
 }
 
-.portal-meta--bl {
+.intro-meta--bl {
   bottom: clamp(28px, 4.2vh, 42px);
   left: var(--page-pad);
 }
 
-.portal-meta--br {
+.intro-meta--br {
   bottom: clamp(28px, 4.2vh, 42px);
   right: var(--page-pad);
   color: var(--amber);
 }
 
 @media (max-width: 640px) {
-  .portal-title {
+  .intro-title {
     font-size: clamp(19px, 5.2vw, 34px);
     gap: 0.22em;
   }
-  .portal-dot--amber {
+  .intro-dot--amber {
     top: calc(50% - 34px);
   }
-  .portal-dot--teal {
+  .intro-dot--teal {
     top: calc(50% + 34px);
   }
-
-  .portal-meta {
+  .intro-meta {
     font-size: 9.5px;
     letter-spacing: 0.12em;
   }
-
-  .portal-meta--bl {
+  .intro-meta--bl {
     display: none;
   }
-
-  .portal-meta--br {
+  .intro-meta--br {
     bottom: 78px;
     right: 50%;
     transform: translateX(50%);

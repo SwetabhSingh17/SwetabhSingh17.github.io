@@ -1,9 +1,24 @@
-import { FOOTER_LINKS } from '../data/portfolioData';
-import '../styles/LabelClose.css';
+import { CONTACT_LINKS } from '../data/portfolioData';
+import LiquidEther from './LiquidEther';
+import '../styles/FooterSection.css';
 
-export default function LabelClose() {
+const CONTACT_ETHER_COLORS = ['#0A0C0E', '#2E6B72', '#4E949B', '#E8913C'];
+
+export default function FooterSection() {
   return (
-    <footer className="pf-footer" id="contact" aria-labelledby="footer-heading">
+    <footer className="pf-footer" id="contact" aria-labelledby="contact-heading">
+      <div className="footer-ether" aria-hidden="true">
+        <LiquidEther
+          colors={CONTACT_ETHER_COLORS}
+          mouseForce={20}
+          cursorSize={110}
+          resolution={0.34}
+          autoDemo={true}
+          autoSpeed={0.38}
+          autoIntensity={2.1}
+          BFECC={true}
+        />
+      </div>
       <div className="pf-shell footer-inner">
         <div className="footer-cta-row">
           <div className="footer-cta-left">
@@ -12,7 +27,7 @@ export default function LabelClose() {
               04 · Contact
             </p>
             <h2
-              id="footer-heading"
+              id="contact-heading"
               className="footer-cta-title reveal"
               style={{ '--stagger': 1 }}
             >
@@ -20,7 +35,8 @@ export default function LabelClose() {
             </h2>
             <p className="pf-body footer-fine reveal" style={{ '--stagger': 2 }}>
               Direct inquiry · swetabh17@hotmail.com · Lucknow, India.
-              Available for full-stack systems engineering, OS QA, and applied AI.
+              Available for full-stack systems engineering, Android/OS QA, and
+              applied AI projects.
             </p>
           </div>
 
@@ -40,7 +56,7 @@ export default function LabelClose() {
         </div>
 
         <div className="footer-links-row reveal" style={{ '--stagger': 3 }}>
-          {FOOTER_LINKS.map((item) => (
+          {CONTACT_LINKS.map((item) => (
             <a
               key={item.label}
               href={item.href}
@@ -61,7 +77,6 @@ export default function LabelClose() {
         </div>
       </div>
 
-      {/* Massive 22vw brand watermark half-clipped at bottom edge, opacity 0.03 */}
       <div className="footer-watermark-wrap" aria-hidden="true">
         <p className="footer-watermark">SWETABH</p>
       </div>

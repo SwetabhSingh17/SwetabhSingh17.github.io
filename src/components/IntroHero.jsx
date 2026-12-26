@@ -1,5 +1,9 @@
 import { useEffect, useRef } from 'react';
-import '../styles/PortalHero.css';
+import LiquidEther from './LiquidEther';
+import '../styles/IntroHero.css';
+
+// Module-scoped palette so LiquidEther never recreates its WebGL context.
+const HERO_ETHER_COLORS = ['#0A0C0E', '#2E6B72', '#4E949B', '#E8913C'];
 
 function clamp01(v) {
   return Math.min(1, Math.max(0, v));
@@ -10,14 +14,13 @@ function lerp(a, b, t) {
 }
 
 /**
- * 160vh Sticky Portal Hero:
+ * 160vh Sticky Split-Aperture Hero:
  * - Two opaque #0A0C0E front panels slide horizontally left/right on scroll.
- * - Centered image behind panels scales smoothly from 1.15 to 1.0.
- * - Split wordmark (SWETABH | SINGH) grows slightly, tightens tracking,
- *   and parts outward horizontally.
- * - Floating amber (#E8913C) and teal (#2E6B72) accent dots drift to corners.
+ * - Centered dark hardware/engineering lab photograph scales 1.15 -> 1.0.
+ * - Split wordmark (SWETABH | SINGH) grows, tightens tracking, and parts.
+ * - Amber (#E8913C) and Teal (#2E6B72) accent dots drift toward opposite corners.
  */
-export default function PortalHero() {
+export default function IntroHero() {
   const trackRef = useRef(null);
   const photoRef = useRef(null);
   const washRef = useRef(null);
@@ -40,7 +43,6 @@ export default function PortalHero() {
     const applyProgress = (rawP) => {
       const p = clamp01(rawP);
 
-      // Background image scales from 1.15 -> 1.0
       if (photoRef.current) {
         photoRef.current.style.transform = `scale(${lerp(1.15, 1.0, p).toFixed(4)})`;
       }
@@ -49,7 +51,6 @@ export default function PortalHero() {
         washRef.current.style.opacity = lerp(0, 0.34, p).toFixed(3);
       }
 
-      // Split opaque panels slide horizontally outward
       const doorPct = lerp(0, 108, p);
       if (panelLeftRef.current) {
         panelLeftRef.current.style.transform = `translate3d(${(-doorPct).toFixed(3)}%, 0, 0)`;
@@ -58,7 +59,6 @@ export default function PortalHero() {
         panelRightRef.current.style.transform = `translate3d(${doorPct.toFixed(3)}%, 0, 0)`;
       }
 
-      // Floating accent dots drift toward opposite corners
       if (dotAmberRef.current) {
         dotAmberRef.current.style.transform = `translate3d(${(-p * 42).toFixed(3)}vw, ${(-p * 34).toFixed(3)}vh, 0)`;
       }
@@ -66,7 +66,6 @@ export default function PortalHero() {
         dotTealRef.current.style.transform = `translate3d(${(p * 42).toFixed(3)}vw, ${(p * 34).toFixed(3)}vh, 0)`;
       }
 
-      // Split wordmark grows, tightens tracking, and separates horizontally
       if (titleRef.current) {
         titleRef.current.style.transform = `scale(${lerp(1.0, 1.24, p).toFixed(4)})`;
         titleRef.current.style.letterSpacing = `${lerp(0.11, -0.03, p).toFixed(4)}em`;
@@ -112,56 +111,66 @@ export default function PortalHero() {
 
   return (
     <section
-      className="portal-track"
-      id="portal"
+      className="intro-track"
+      id="home"
       ref={trackRef}
-      aria-label="Swetabh Singh Portal Hero"
+      aria-label="Swetabh Singh Portfolio Home"
     >
-      <div className="portal-stage">
-        {/* Centered background image scaling 1.15 -> 1.0 */}
+      <div className="intro-stage">
         <img
           ref={photoRef}
-          src="/label-hero.jpg"
-          alt="Dark brutalist studio lit by warm amber tungsten and deep muted teal haze"
-          className="portal-photo"
+          src="/hero-tech.jpg"
+          alt="Dark hardware and software engineering lab with matte smartphone chassis, laptop edge, and server glass"
+          className="intro-photo"
           loading="eager"
           decoding="async"
         />
 
-        <div className="portal-wash" ref={washRef} aria-hidden="true" />
-        <div className="portal-veil" aria-hidden="true" />
+        {/* Subtle interactive amber/teal WebGL fluid currents behind the portal */}
+        <div className="intro-ether" aria-hidden="true">
+          <LiquidEther
+            colors={HERO_ETHER_COLORS}
+            mouseForce={22}
+            cursorSize={110}
+            resolution={0.42}
+            autoDemo={true}
+            autoSpeed={0.48}
+            autoIntensity={2.2}
+            BFECC={true}
+          />
+        </div>
 
-        {/* Two opaque #0A0C0E front panels splitting left and right */}
-        <div className="portal-panel portal-panel--left" ref={panelLeftRef} aria-hidden="true" />
-        <div className="portal-panel portal-panel--right" ref={panelRightRef} aria-hidden="true" />
+        <div className="intro-wash" ref={washRef} aria-hidden="true" />
+        <div className="intro-veil" aria-hidden="true" />
 
-        {/* Floating accent dots (#E8913C & #2E6B72) drifting toward corners */}
-        <span className="portal-dot portal-dot--amber" ref={dotAmberRef} aria-hidden="true" />
-        <span className="portal-dot portal-dot--teal" ref={dotTealRef} aria-hidden="true" />
+        <div className="intro-panel intro-panel--left" ref={panelLeftRef} aria-hidden="true" />
+        <div className="intro-panel intro-panel--right" ref={panelRightRef} aria-hidden="true" />
 
-        {/* Split wordmark */}
-        <div className="portal-title-wrap">
-          <h1 className="portal-title" ref={titleRef}>
-            <span className="portal-half portal-half--left" ref={halfLeftRef}>
+        <span className="intro-dot intro-dot--amber" ref={dotAmberRef} aria-hidden="true" />
+        <span className="intro-dot intro-dot--teal" ref={dotTealRef} aria-hidden="true" />
+
+        <div className="intro-title-wrap">
+          <h1 className="intro-title" ref={titleRef}>
+            <span className="intro-half intro-half--left" ref={halfLeftRef}>
               SWETABH
             </span>
-            <span className="portal-half portal-half--right" ref={halfRightRef}>
+            <span className="intro-half intro-half--right" ref={halfRightRef}>
               SINGH
             </span>
           </h1>
         </div>
 
-        <div className="portal-meta portal-meta--tl" aria-hidden="true">
+        <div className="intro-meta intro-meta--tl" aria-hidden="true">
           LUCKNOW, IN · MCA CANDIDATE
         </div>
-        <div className="portal-meta portal-meta--tr" aria-hidden="true">
+        <div className="intro-meta intro-meta--tr" aria-hidden="true">
           <span className="pf-amber">ONEPLUS</span> CO-CREATOR
         </div>
-        <div className="portal-meta portal-meta--bl" aria-hidden="true">
-          OS INTERNALS · FULL-STACK · AI
+        <div className="intro-meta intro-meta--bl" aria-hidden="true">
+          MOBILE · OS INTERNALS · AI
         </div>
-        <div className="portal-meta portal-meta--br" ref={promptRef} aria-hidden="true">
-          SCROLL TO OPEN ↓
+        <div className="intro-meta intro-meta--br" ref={promptRef} aria-hidden="true">
+          SCROLL TO EXPLORE ↓
         </div>
       </div>
     </section>

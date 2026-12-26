@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlignLeft, Disc3, Layers, ListChecks, Mail } from 'lucide-react';
+import { Award, Cpu, Home, Layers, Mail } from 'lucide-react';
 import MagnificationDock from './MagnificationDock';
 import '../styles/Navbar.css';
 
 const SECTIONS = [
-  { id: 'portal', label: 'Portal', Icon: Disc3 },
-  { id: 'statement', label: 'Statement', Icon: AlignLeft },
-  { id: 'services', label: 'Services', Icon: Layers },
-  { id: 'process', label: 'Process', Icon: ListChecks },
-  { id: 'contact', label: 'Deploy', Icon: Mail },
+  { id: 'home', label: 'Home', Icon: Home },
+  { id: 'profile', label: 'Profile', Icon: Cpu },
+  { id: 'projects', label: 'Projects', Icon: Layers },
+  { id: 'certifications', label: 'Certifications', Icon: Award },
+  { id: 'contact', label: 'Contact', Icon: Mail },
 ];
 
 export default function Navbar() {
-  const [activeId, setActiveId] = useState('portal');
+  const [activeId, setActiveId] = useState('home');
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth <= 520 : false
   );
@@ -75,16 +75,16 @@ export default function Navbar() {
     <>
       <header className="lbl-nav" role="banner">
         <div className="lbl-nav-inner">
-          <a href="#portal" className="lbl-nav-brand" aria-label="Swetabh Singh — Top">
+          <a href="#home" className="lbl-nav-brand" aria-label="Swetabh Singh — Home">
             SWETABH<span className="lbl-nav-dot" aria-hidden="true">.</span>
           </a>
 
           <span className="lbl-nav-status" aria-hidden="true">
-            OS · FULL-STACK · AI
+            MOBILE · OS · AI
           </span>
 
           <a href="#contact" className="pill-btn">
-            Deploy
+            Contact
           </a>
         </div>
       </header>

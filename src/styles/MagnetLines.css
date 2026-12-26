@@ -1,0 +1,14 @@
+.magnet-lines-grid {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.magnet-line {
+  display: block;
+  transform-origin: center center;
+  transform: rotate(var(--rotate, 0deg));
+  will-change: transform;
+  opacity: 0.9;
+}
