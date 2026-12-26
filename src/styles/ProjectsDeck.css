@@ -385,6 +385,18 @@
   transform: scale(1.2);
 }
 
+.deck-mobile-controls {
+  display: none;
+}
+
+.deck-mobile-counter {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-secondary);
+}
+
 @media (max-width: 1060px) {
   .deck-layout {
     grid-template-columns: 1fr;
@@ -395,29 +407,49 @@
 }
 
 @media (max-width: 600px) {
+  .deck-right {
+    gap: 20px;
+  }
   .deck-arena {
-    flex-wrap: wrap;
-    padding-top: 24px;
-    gap: 16px;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 28px;
+    padding-right: 0;
+    gap: 24px;
+    width: 100%;
+  }
+  .deck-arrow--desktop {
+    display: none;
   }
   .deck-stack {
-    order: 1;
-    width: min(320px, calc(100vw - 64px));
-    height: min(320px, calc(100vw - 64px));
-    margin-inline: auto;
+    width: min(296px, calc(100vw - 88px));
+    height: min(296px, calc(100vw - 88px));
+    /* Shift slightly left to optically center the rightward fan overhang */
+    transform: translateX(-14px);
   }
-  .deck-arrow--prev {
-    order: 2;
+  .deck-mobile-controls {
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    justify-items: center;
+    width: 100%;
+    max-width: 320px;
+    gap: 16px;
   }
-  .deck-arrow--next {
-    order: 3;
+  .deck-mobile-controls .deck-arrow {
+    margin: 0;
   }
   .deck-foot {
-    flex-wrap: wrap;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    max-width: 320px;
+  }
+  .deck-counter {
+    display: none;
   }
   .deck-hint {
-    order: 3;
     width: 100%;
     justify-content: center;
   }

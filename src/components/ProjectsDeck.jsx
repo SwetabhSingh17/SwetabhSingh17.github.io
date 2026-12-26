@@ -216,7 +216,7 @@ export default function ProjectsDeck() {
           <div className="deck-arena">
             <button
               type="button"
-              className="deck-arrow deck-arrow--prev"
+              className="deck-arrow deck-arrow--prev deck-arrow--desktop"
               onClick={stepPrev}
               aria-label="Previous project card"
             >
@@ -331,12 +331,37 @@ export default function ProjectsDeck() {
 
             <button
               type="button"
-              className="deck-arrow deck-arrow--next"
+              className="deck-arrow deck-arrow--next deck-arrow--desktop"
               onClick={() => throwCard(1)}
               aria-label="Throw card and show next project"
             >
               <ArrowRight size={18} strokeWidth={1.75} />
             </button>
+
+            <div className="deck-mobile-controls">
+              <button
+                type="button"
+                className="deck-arrow deck-arrow--prev"
+                onClick={stepPrev}
+                aria-label="Previous project card"
+              >
+                <ArrowLeft size={18} strokeWidth={1.75} />
+              </button>
+              <span className="deck-mobile-counter" aria-hidden="true">
+                <strong className="pf-amber">
+                  {String(activeIdx + 1).padStart(2, '0')}
+                </strong>{' '}
+                / {String(PROJECTS_DECK.length).padStart(2, '0')}
+              </span>
+              <button
+                type="button"
+                className="deck-arrow deck-arrow--next"
+                onClick={() => throwCard(1)}
+                aria-label="Throw card and show next project"
+              >
+                <ArrowRight size={18} strokeWidth={1.75} />
+              </button>
+            </div>
           </div>
 
           <div className="deck-foot">
